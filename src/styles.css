@@ -1980,7 +1980,8 @@ h3 {
   position: relative;
 }
 
-.chart svg {
+/* Só o SVG do gráfico; os ícones da legenda (.icon) mantêm o tamanho do texto. */
+.chart svg:not(.icon) {
   width: 100%;
   height: auto;
   display: block;
