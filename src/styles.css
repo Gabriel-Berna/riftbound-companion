@@ -10,9 +10,14 @@
   --text: #eaf2f2;
   --muted: #8eaab3;
   --cream: #f9eddc;
-  --orange: #ef7d00;
-  --orange-2: #f29733;
-  --orange-glow: rgba(239, 125, 0, 0.35);
+  /* Cor de destaque: laranja Riftbound por padrão; o tema da lenda (src/ui/theme.ts) troca pelas cores dos domínios. */
+  --accent: #ef7d00;
+  --accent-2: #f29733;
+  --accent-3: #c96400;
+  --accent-rgb: 239, 125, 0;
+  --accent-glow: rgba(239, 125, 0, 0.35);
+  /* Brilho do topo do fundo. */
+  --tint-rgb: 1, 57, 81;
   --gold: #c8aa6e;
   --gold-soft: rgba(200, 170, 110, 0.45);
   --warn: #f5a524;
@@ -49,8 +54,8 @@ body {
   overscroll-behavior: none;
   background-color: var(--bg-0);
   background-image:
-    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(1, 57, 81, 0.9), transparent 70%),
-    radial-gradient(ellipse 80% 50% at 50% 115%, rgba(239, 125, 0, 0.12), transparent 70%),
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(var(--tint-rgb), 0.9), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 115%, rgba(var(--accent-rgb), 0.12), transparent 70%),
     repeating-linear-gradient(60deg, transparent 0 38px, rgba(120, 180, 200, 0.035) 38px 39px),
     repeating-linear-gradient(-60deg, transparent 0 38px, rgba(120, 180, 200, 0.035) 38px 39px);
   background-attachment: fixed;
@@ -126,7 +131,7 @@ h3 {
 
 .primary {
   color: #1d0f00;
-  background: linear-gradient(180deg, var(--orange-2), var(--orange) 55%, #c96400);
+  background: linear-gradient(180deg, var(--accent-2), var(--accent) 55%, var(--accent-3));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -176,8 +181,8 @@ h3 {
 }
 
 .segmented button.on {
-  background: linear-gradient(180deg, var(--orange-2), var(--orange));
-  border-color: var(--orange);
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  border-color: var(--accent);
   color: #1d0f00;
 }
 
@@ -204,7 +209,7 @@ h3 {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(239, 125, 0, 0.25));
+  filter: drop-shadow(0 2px 12px rgba(var(--accent-rgb), 0.25));
 }
 
 .brand h1.logo small {
@@ -250,8 +255,8 @@ h3 {
   height: 9px;
   transform: rotate(45deg);
   border: 1px solid var(--gold);
-  background: var(--orange);
-  box-shadow: 0 0 10px var(--orange-glow);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
 }
 
 /* ---------- Telas de configuração ---------- */
@@ -325,7 +330,7 @@ h3 {
 
 .field input:focus,
 .search:focus {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -487,7 +492,7 @@ h3 {
 
 .picker-item.custom {
   min-height: 60px;
-  border: 1px dashed var(--orange);
+  border: 1px dashed var(--accent);
 }
 
 /* ---------- Tela de jogo ---------- */
@@ -647,7 +652,7 @@ h3 {
 
 .tap-flash.conquer {
   right: 18%;
-  color: var(--orange-2);
+  color: var(--accent-2);
   font-size: 2.1rem;
 }
 
@@ -1048,7 +1053,7 @@ h3 {
 }
 
 .log .log-result {
-  color: var(--orange-2);
+  color: var(--accent-2);
   font-weight: 700;
 }
 
@@ -1088,7 +1093,7 @@ h3 {
   border-radius: 8px;
   border: 1px solid var(--line);
   background: rgba(6, 16, 20, 0.6);
-  color: var(--orange-2);
+  color: var(--accent-2);
   font-weight: 700;
 }
 
@@ -1107,7 +1112,7 @@ h3 {
 .overlay {
   position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse at center, rgba(1, 57, 81, 0.55), rgba(2, 6, 8, 0.92));
+  background: radial-gradient(ellipse at center, rgba(var(--tint-rgb), 0.55), rgba(2, 6, 8, 0.92));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1120,7 +1125,7 @@ h3 {
   width: 100%;
   max-width: 420px;
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(239, 125, 0, 0.18), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(var(--accent-rgb), 0.18), transparent 70%),
     linear-gradient(180deg, var(--surface-2), var(--bg-1));
   padding: 1.6rem 1.25rem 0.75rem;
   text-align: center;
@@ -1247,8 +1252,8 @@ h3 {
 }
 
 .chip.on {
-  background: linear-gradient(180deg, var(--orange-2), var(--orange));
-  border-color: var(--orange);
+  background: linear-gradient(180deg, var(--accent-2), var(--accent));
+  border-color: var(--accent);
   color: #1d0f00;
 }
 
@@ -1359,7 +1364,7 @@ h3 {
 .stat-row-bar i {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--orange), var(--orange-2));
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
 
 .history-item {
@@ -1558,8 +1563,8 @@ h3 {
 }
 
 .toggle input:checked {
-  background: var(--orange);
-  border-color: var(--orange);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .toggle input:checked::after {
@@ -1700,11 +1705,11 @@ h3 {
   font-family: var(--display);
   font-size: 5.5rem;
   line-height: 1;
-  background: linear-gradient(180deg, #fff6e6, var(--gold) 55%, var(--orange));
+  background: linear-gradient(180deg, #fff6e6, var(--gold) 55%, var(--accent));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 22px rgba(239, 125, 0, 0.8));
+  filter: drop-shadow(0 0 22px rgba(var(--accent-rgb), 0.8));
   animation: vs-slam 0.55s cubic-bezier(0.2, 1.8, 0.4, 1) 0.45s backwards;
 }
 
@@ -1752,7 +1757,7 @@ h3 {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(239, 125, 0, 0.25), transparent 60%),
+    radial-gradient(ellipse at 50% 30%, rgba(var(--accent-rgb), 0.25), transparent 60%),
     linear-gradient(180deg, var(--bg-1), #02080a);
   background-size: cover;
   background-position: center 15%;
@@ -1825,7 +1830,7 @@ h3 {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 24px rgba(239, 125, 0, 0.55));
+  filter: drop-shadow(0 0 24px rgba(var(--accent-rgb), 0.55));
   animation: victory-title 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) 0.15s backwards;
 }
 
@@ -1961,7 +1966,7 @@ h3 {
   height: 22px;
   transform: rotate(45deg);
   border: 2px solid var(--gold);
-  background: var(--orange);
+  background: var(--accent);
 }
 
 .coin-face.front {
@@ -2006,14 +2011,14 @@ h3 {
 
 .chart .line {
   fill: none;
-  stroke: var(--orange);
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .chart .area {
-  fill: rgba(239, 125, 0, 0.1);
+  fill: rgba(var(--accent-rgb), 0.1);
 }
 
 .chart .crosshair {
@@ -2023,7 +2028,7 @@ h3 {
 }
 
 .chart .marker {
-  fill: var(--orange);
+  fill: var(--accent);
   stroke: var(--surface);
   stroke-width: 2;
 }
@@ -2255,7 +2260,7 @@ h3 {
   display: block;
   height: 100%;
   border-radius: 0 4px 4px 0;
-  background: linear-gradient(90deg, var(--orange), var(--orange-2));
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
 
 .bar-track em {
@@ -2399,7 +2404,7 @@ h3 {
   z-index: 25;
   overflow-y: auto;
   background-color: var(--bg-0);
-  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(1, 57, 81, 0.9), transparent 70%);
+  background-image: radial-gradient(ellipse 120% 60% at 50% -10%, rgba(var(--tint-rgb), 0.9), transparent 70%);
 }
 
 .library-filters {
@@ -2552,7 +2557,7 @@ h3 {
 }
 
 .variant.on img {
-  border-color: var(--orange);
+  border-color: var(--accent);
 }
 
 .variant small {
@@ -2634,7 +2639,7 @@ h3 {
 }
 
 .sym.arrow {
-  color: var(--orange-2);
+  color: var(--accent-2);
 }
 
 .kw {
@@ -2642,9 +2647,9 @@ h3 {
   padding: 0 0.35em;
   margin: 0 1px;
   border-radius: 4px;
-  background: rgba(239, 125, 0, 0.16);
-  border: 1px solid rgba(239, 125, 0, 0.45);
-  color: var(--orange-2);
+  background: rgba(var(--accent-rgb), 0.16);
+  border: 1px solid rgba(var(--accent-rgb), 0.45);
+  color: var(--accent-2);
   font-weight: 700;
   font-size: 0.9em;
 }
@@ -2737,7 +2742,7 @@ h3 {
 }
 
 .hero-record b {
-  color: var(--orange-2);
+  color: var(--accent-2);
 }
 
 .new-match {
@@ -2746,7 +2751,7 @@ h3 {
   font-size: 1.3rem;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 30px -10px var(--orange-glow);
+    0 8px 30px -10px var(--accent-glow);
 }
 
 .tiles {
@@ -2788,9 +2793,9 @@ h3 {
 }
 
 .tile.rematch {
-  box-shadow: inset 0 0 0 1px rgba(239, 125, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.6);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(239, 125, 0, 0.18), transparent 70%),
+    radial-gradient(ellipse at 100% 0%, rgba(var(--accent-rgb), 0.18), transparent 70%),
     linear-gradient(180deg, rgba(20, 44, 54, 0.95), rgba(12, 28, 35, 0.95));
 }
 
@@ -3004,7 +3009,7 @@ h3 {
 }
 
 .duelist-name:focus {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--accent);
   outline-offset: -1px;
 }
 
@@ -3024,7 +3029,7 @@ h3 {
   border-radius: 50%;
   background: radial-gradient(circle, var(--bg-1) 55%, transparent 56%);
   box-shadow: 0 0 0 2px var(--gold-soft);
-  text-shadow: 0 0 12px var(--orange-glow);
+  text-shadow: 0 0 12px var(--accent-glow);
   pointer-events: none;
 }
 
@@ -3128,8 +3133,8 @@ h3 {
 }
 
 .art-option.on img {
-  border-color: var(--orange);
-  box-shadow: 0 0 16px -4px var(--orange-glow);
+  border-color: var(--accent);
+  box-shadow: 0 0 16px -4px var(--accent-glow);
 }
 
 .art-option small {
@@ -3270,7 +3275,7 @@ h3 {
 
 .deck-title:focus {
   outline: none;
-  border-bottom-color: var(--orange);
+  border-bottom-color: var(--accent);
 }
 
 .deck-summary {
@@ -3413,7 +3418,7 @@ h3 {
 
 .add-count {
   font-weight: 800;
-  color: var(--orange-2);
+  color: var(--accent-2);
 }
 
 .add-plus {
@@ -3422,7 +3427,7 @@ h3 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--accent);
   color: #1d0f00;
   font-weight: 800;
 }
@@ -3495,8 +3500,8 @@ h3 {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(239, 125, 0, 0.14);
-  color: var(--orange-2);
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--accent-2);
   font-size: 1.05rem;
 }
 
@@ -3606,8 +3611,8 @@ h3 {
 }
 
 .onboarding-dots i.on {
-  background: var(--orange);
-  box-shadow: 0 0 8px var(--orange-glow);
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-glow);
 }
 
 /* ---------- Eventos ---------- */
@@ -3672,7 +3677,7 @@ h3 {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--orange-2);
+  color: var(--accent-2);
 }
 
 .event-campaign {
@@ -3945,7 +3950,7 @@ h3 {
   font-size: 4.5rem;
   color: var(--cream);
   text-shadow:
-    0 0 24px rgba(239, 125, 0, 0.8),
+    0 0 24px rgba(var(--accent-rgb), 0.8),
     0 2px 8px rgba(0, 0, 0, 0.8);
   animation: count-pop 0.65s ease-out;
 }
@@ -4004,7 +4009,7 @@ h3 {
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
   background: rgba(6, 16, 20, 0.85);
-  border: 1px solid var(--orange);
+  border: 1px solid var(--accent);
   color: var(--cream);
   font-weight: 700;
   font-size: 0.85rem;
@@ -4081,4 +4086,281 @@ h3 {
   display: block;
   width: 86%;
   height: 86%;
+}
+
+/* ---------- Laboratório do deck (src/ui/DeckLab.tsx) ---------- */
+
+.lab-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.lab-tabs button {
+  font-size: 0.9rem;
+  padding: 0.6rem 0.3rem;
+}
+
+.lab-controls {
+  gap: 0.6rem;
+}
+
+.lab-turn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lab-turn span {
+  flex: 1;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--cream);
+}
+
+.lab-turn .step-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.lab-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 10px;
+  background: rgba(6, 16, 20, 0.5);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.lab-pick img {
+  width: 48px;
+  height: 67px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.lab-pick > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.lab-pick b {
+  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lab-pick small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.lab-pick-change {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-2);
+}
+
+.lab-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.9rem 0 0.4rem;
+  text-align: center;
+}
+
+.lab-hero b {
+  font-family: var(--display);
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--accent-2);
+  text-shadow: 0 0 22px var(--accent-glow);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-hero span {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 0.3rem;
+}
+
+.lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-table th,
+.lab-table td {
+  padding: 0.42rem 0.3rem;
+  text-align: center;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.lab-table thead th {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lab-table tbody th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lab-table td.on,
+.lab-table th.on {
+  color: var(--accent-2);
+  font-weight: 800;
+}
+
+.lab-table tbody tr {
+  cursor: pointer;
+}
+
+.lab-table tbody tr.on {
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.lab-table tbody tr.on th {
+  color: var(--cream);
+}
+
+.lab-piece {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.lab-piece h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.lab-piece h3 small {
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lab-piece h3 .link {
+  margin-left: auto;
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.lab-notes {
+  text-align: center;
+  padding: 0 0.5rem;
+}
+
+.lab-hand-status {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.lab-hand-status b {
+  color: var(--cream);
+}
+
+.lab-hand-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+}
+
+.lab-hand-card {
+  position: relative;
+  aspect-ratio: 744 / 1039;
+  border-radius: 6px;
+  overflow: hidden;
+  padding: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  transition: transform 0.15s ease;
+}
+
+.lab-hand-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.lab-hand-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lab-hand-name {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0.3rem;
+  font-size: 0.7rem;
+}
+
+.lab-hand-card.marked {
+  transform: translateY(-6px);
+  outline: 2px solid var(--accent);
+}
+
+.lab-hand-card.marked img {
+  filter: brightness(0.55);
+}
+
+.lab-hand-card.new {
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 14px var(--accent-glow);
+  animation: lab-draw 0.35s ease-out;
+}
+
+@keyframes lab-draw {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-hand-card,
+  .lab-hand-card.new {
+    transition: none;
+    animation: none;
+  }
+}
+
+.lab-hand-tag {
+  position: absolute;
+  inset: auto 0 0.4rem;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cream);
 }

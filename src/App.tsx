@@ -15,7 +15,10 @@ import { Onboarding } from './ui/Onboarding'
 import { RulesScreen } from './ui/RulesScreen'
 import { SettingsScreen } from './ui/SettingsScreen'
 import { StatsScreen } from './ui/StatsScreen'
+import { useDocumentTheme } from './ui/theme'
 import { useRoundClock } from './ui/timer'
+import { findLegend } from './data/cards'
+import type { Domain } from './engine/types'
 
 type View = 'home' | 'new' | 'stats' | 'manual' | 'library' | 'settings' | 'decks' | 'rules' | 'events'
 
@@ -29,6 +32,10 @@ export function App() {
   const home = () => setView('home')
   const matchDispatch = useCallback((action: MatchAction) => dispatch({ type: 'match', action }), [dispatch])
   useRoundClock(match, matchDispatch)
+  // Tema: a lenda do deck em edição, ou a sua lenda na partida, ou a do perfil.
+  const [deckTheme, setDeckTheme] = useState<readonly Domain[] | undefined>(undefined)
+  const themeLegend = findLegend(match?.players[0].legend ?? (state.profile ?? records[0]?.players[0])?.legend)
+  useDocumentTheme(state.settings.legendTheme ? (deckTheme ?? themeLegend?.domains) : undefined)
 
   // Você: o perfil salvo ou, na falta dele, você na última partida registrada.
   const profile = state.profile ?? records[0]?.players[0] ?? null
@@ -83,6 +90,7 @@ export function App() {
         startWithPaste={editingDeck.paste}
         saved={state.decks.some((d) => d.id === editingDeck.deck.id)}
         dispatch={dispatch}
+        onTheme={setDeckTheme}
         onClose={() => setEditingDeck(null)}
       />
     )

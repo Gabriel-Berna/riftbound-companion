@@ -11,6 +11,8 @@ App de celular (PWA) de apoio para partidas do TCG físico **Riftbound** (Riot G
 - **Artes alternativas**: escolha a arte de cada lenda (perfil, nova partida e decks); na biblioteca, filtro para cartas com artes alternativas e galeria de artes no detalhe.
 - **Timer de rodada** (opcional, 50 ou 60 min): relógio na faixa do turno, pausa no menu e, ao acabar o tempo, os 3 turnos extras e o desempate do Tournament Rules (TR 408.2).
 - **Meus decks**: lenda, arte, 3 battlefields e lista de cartas (colar de sites de decks ou montar pela biblioteca), validação das regras de construção (CR 103, TR 402), copiar a lista e escolher o deck ao iniciar a partida. Estatísticas por deck.
+- **Laboratório do deck**: chance de ter cada carta até cada turno (comparando 1, 2 e 3 cópias), chance de montar um combo de até 3 peças e mão de teste com mulligan e compras turno a turno.
+- **Cores da lenda**: os destaques do app seguem os domínios da sua lenda (ou do deck aberto); dá para voltar ao laranja clássico em Ajustes.
 - **Compartilhar resultado**: imagem com as artes das lendas e o placar, pelo menu de compartilhar do celular.
 - **Regras rápidas**: resumo pesquisável do Core Rules e do Tournament Rules e glossário de palavras-chave, também durante a partida.
 

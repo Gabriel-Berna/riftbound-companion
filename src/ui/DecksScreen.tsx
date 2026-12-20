@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { findLegend, imageUrl, legendImage, type LegendCard } from '../data/cards'
 import { EMPTY_FILTER, filterLibrary, loadLibrary, type LibraryCard } from '../data/library'
 import { exportDecklist, parseDecklist, validateDeck, type Deck, type DeckEntry } from '../engine/deck'
+import type { Domain } from '../engine/types'
 import { newId, type AppAction } from '../store'
 import { ArtPicker, BattlefieldPicker, BattlefieldTile, DomainIcons, LegendPicker, LegendTile } from './cards'
 import { autoFocusSearch, Brand, Sheet } from './common'
+import { DeckLab } from './DeckLab'
 import { CardText } from './LibraryScreen'
 import { Icon } from './icons'
 
@@ -141,15 +143,29 @@ function AddCardSheet(props: {
 }
 
 /** Edição de um deck: nome, lenda, battlefields e lista de cartas com validação. */
-export function DeckEditor(props: { deck: Deck; saved: boolean; startWithPaste?: boolean; dispatch: (a: AppAction) => void; onClose: () => void }) {
+export function DeckEditor(props: {
+  deck: Deck
+  saved: boolean
+  startWithPaste?: boolean
+  dispatch: (a: AppAction) => void
+  /** O app assume as cores da lenda do deck enquanto ele está aberto. */
+  onTheme?: (domains: readonly Domain[] | undefined) => void
+  onClose: () => void
+}) {
   const [deck, setDeck] = useState<Deck>(props.deck)
   const [dirty, setDirty] = useState(false)
   const [sheet, setSheet] = useState<'legend' | 'art' | 'add' | 'paste' | { bf: number } | null>(props.startWithPaste ? 'paste' : null)
   const [pasteText, setPasteText] = useState('')
   const [pasteResult, setPasteResult] = useState<string | null>(null)
   const [imported, setImported] = useState<string | null>(null)
+  const [lab, setLab] = useState(false)
   const { cards, byName } = useLibrary()
   const legend = findLegend(deck.legend)
+  const { onTheme } = props
+  useEffect(() => {
+    onTheme?.(legend?.domains)
+    return () => onTheme?.(undefined)
+  }, [legend, onTheme])
 
   const change = (patch: Partial<Deck>) => {
     setDeck((d) => ({ ...d, ...patch }))
@@ -216,6 +232,8 @@ export function DeckEditor(props: { deck: Deck; saved: boolean; startWithPaste?:
     ...GROUPS.map(([title, test]): Group => [title, deck.cards.filter((e) => test(byName.get(e.name))), setCount]),
     ['Sideboard', deck.sideboard ?? [], setSideCount] as Group,
   ].filter(([, list]) => list.length)
+
+  if (lab) return <DeckLab deck={deck} byName={byName} onBack={() => setLab(false)} />
 
   return (
     <main className="screen setup deck-editor">
@@ -313,6 +331,11 @@ export function DeckEditor(props: { deck: Deck; saved: boolean; startWithPaste?:
             })}
           </div>
         ))}
+        {deck.cards.length > 0 && cards && (
+          <button className="secondary lab-open" onClick={() => setLab(true)}>
+            <Icon name="flask" /> Laboratório: chances de compra
+          </button>
+        )}
         {deck.cards.length > 0 && (
           <button className="link" onClick={copyList}>
             Copiar lista

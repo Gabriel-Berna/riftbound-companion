@@ -81,6 +81,13 @@ export function SettingsScreen(props: {
         <SettingsToggles settings={state.settings} dispatch={dispatch} />
         <label className="toggle">
           <span>
+            <b>Cores da lenda</b>
+            <small>Os destaques do app seguem os domínios da sua lenda. Desligado, volta ao laranja clássico.</small>
+          </span>
+          <input type="checkbox" checked={state.settings.legendTheme} onChange={(e) => dispatch({ type: 'setting', key: 'legendTheme', value: e.target.checked })} />
+        </label>
+        <label className="toggle">
+          <span>
             <b>Girar o painel do oponente</b>
             <small>Para jogar frente a frente com o celular no meio da mesa.</small>
           </span>

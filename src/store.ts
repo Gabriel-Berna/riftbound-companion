@@ -12,9 +12,11 @@ export interface Settings {
   vibration: boolean
   /** Mantém a tela ligada durante a partida. */
   keepAwake: boolean
+  /** Cores do app seguem os domínios da sua lenda (src/ui/theme.ts). */
+  legendTheme: boolean
 }
 
-export const DEFAULT_SETTINGS: Settings = { sound: false, vibration: true, keepAwake: true }
+export const DEFAULT_SETTINGS: Settings = { sound: false, vibration: true, keepAwake: true, legendTheme: true }
 
 export interface AppState {
   match: MatchState | null

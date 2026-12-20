@@ -167,6 +167,13 @@ const PATHS = {
       <path d="M4 16.5h7M13 16.5h7M4 20h7M13 20h7" />
     </>
   ),
+  // Frasco: laboratório do deck.
+  flask: (
+    <>
+      <path d="M9.5 3h5M10 3v5.5L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 8.5V3" />
+      <path d="M7.2 14h9.6" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS
