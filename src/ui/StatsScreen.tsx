@@ -157,9 +157,6 @@ export function StatsScreen(props: { records: MatchRecord[]; events: TcgEvent[];
 
   return (
     <main className="screen setup stats">
-      <button className="link back" onClick={props.onBack}>
-        ← Voltar
-      </button>
       <Brand title="Estatísticas" subtitle={records.length === 0 ? 'Nenhuma partida registrada ainda' : `${records.length} partida${records.length > 1 ? 's' : ''} registrada${records.length > 1 ? 's' : ''}`} />
 
       {records.length === 0 ? (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CompletedGame } from './match'
-import { computeStats, isMatchRecord, matchOutcome, matchupKey, matchupMatrix, mergeRecords, scoringStats, splitTotal, winRate, winRateTimeline, type MatchRecord } from './stats'
+import { computeStats, currentStreak, isMatchRecord, matchOutcome, matchupKey, matchupMatrix, mergeRecords, scoringStats, splitTotal, winRate, winRateTimeline, type MatchRecord } from './stats'
 import type { PlayerIndex } from './types'
 
 const game = (winner: PlayerIndex | 'draw', firstPlayer: PlayerIndex, bfs: [string, string] = ['A1', 'B1']): CompletedGame => ({
@@ -164,5 +164,22 @@ describe('origem dos pontos e duração', () => {
       ['Blind Monk', 1, null],
     ])
     expect(scoringStats(records, { myLegend: 'Daughter of the Void' }).theirs).toEqual({ hold: 3, conquer: 5, other: 0 })
+  })
+})
+
+describe('sequência atual', () => {
+  const win = () => record('X', undefined, undefined, [game(0, 0), game(0, 1)])
+  const loss = () => record('X', undefined, undefined, [game(1, 0), game(1, 1)])
+  const draw = () => record('X', undefined, undefined, [game('draw', 0)])
+
+  it('conta as vitórias seguidas a partir da mais recente', () => {
+    // Cada registro criado é mais recente que o anterior.
+    expect(currentStreak([loss(), win(), win(), win()])).toEqual({ outcome: 'win', count: 3 })
+    expect(currentStreak([win(), loss(), loss()])).toEqual({ outcome: 'loss', count: 2 })
+  })
+
+  it('sem partidas ou com empate na mais recente, não há sequência', () => {
+    expect(currentStreak([])).toBeNull()
+    expect(currentStreak([win(), draw()])).toBeNull()
   })
 })

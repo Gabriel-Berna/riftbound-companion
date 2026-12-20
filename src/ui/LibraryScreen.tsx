@@ -206,7 +206,7 @@ export function LibraryScreen(props: { onClose: () => void; overlay?: boolean })
     <div className={props.overlay ? 'library-overlay' : undefined}>
       <main className="screen setup library">
         <button className="link back" onClick={props.onClose}>
-          {props.overlay ? '✕ Fechar' : '← Voltar'}
+          {props.overlay ? '✕ Fechar' : '← Mais'}
         </button>
         <Brand title="Cartas" subtitle={cards ? `${results.length} de ${cards.length} cartas` : failed ? 'Não foi possível carregar' : 'Carregando…'} />
 

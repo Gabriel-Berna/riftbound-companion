@@ -46,7 +46,7 @@ export function SettingsScreen(props: {
   return (
     <main className="screen setup">
       <button className="link back" onClick={onBack}>
-        ← Início
+        ← Mais
       </button>
       <Brand title="Ajustes" />
 

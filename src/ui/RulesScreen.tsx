@@ -25,7 +25,7 @@ export function RulesScreen(props: { onClose: () => void; overlay?: boolean }) {
     <div className={props.overlay ? 'library-overlay' : undefined}>
       <main className="screen setup rules">
         <button className="link back" onClick={props.onClose}>
-          {props.overlay ? '✕ Fechar' : '← Início'}
+          {props.overlay ? '✕ Fechar' : '← Mais'}
         </button>
         <Brand title="Regras rápidas" subtitle="Resumo do Core Rules e do Tournament Rules" />
         <input className="search" type="search" placeholder="Buscar: ponto final, combate, hidden…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar regra" />

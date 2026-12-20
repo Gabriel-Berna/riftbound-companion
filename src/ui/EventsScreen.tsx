@@ -177,7 +177,7 @@ export function EventsScreen(props: {
   return (
     <main className="screen setup events">
       <button className="link back" onClick={props.onBack}>
-        ← Início
+        ← Mais
       </button>
       <Brand title="Eventos" subtitle={active ? 'Partidas novas entram no evento em andamento' : 'Nexus Night, ligas e torneios'} />
 

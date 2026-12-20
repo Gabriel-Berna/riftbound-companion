@@ -167,6 +167,20 @@ const PATHS = {
       <path d="M4 16.5h7M13 16.5h7M4 20h7M13 20h7" />
     </>
   ),
+  // Casa: início.
+  home: (
+    <>
+      <path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z" />
+    </>
+  ),
+  // Quatro losangos: mais opções.
+  grid: (
+    <>
+      <path d="M8 3.5l3.5 3.5L8 10.5 4.5 7zM16 3.5l3.5 3.5-3.5 3.5L12.5 7zM8 13.5l3.5 3.5L8 20.5 4.5 17zM16 13.5l3.5 3.5-3.5 3.5-3.5-3.5z" />
+    </>
+  ),
+  chevron: <path d="M9 5l7 7-7 7" />,
+  back: <path d="M15 5l-7 7 7 7" />,
   // Frasco: laboratório do deck.
   flask: (
     <>

@@ -109,6 +109,19 @@ function group(rows: Map<string, StatRow>, key: string | undefined, o: Outcome):
 const sorted = (rows: Map<string, StatRow>): StatRow[] =>
   [...rows.values()].sort((a, b) => b.played - a.played || a.key.localeCompare(b.key))
 
+/** Sequência atual: vitórias (ou derrotas) seguidas a partir da partida mais recente; empate interrompe. */
+export function currentStreak(records: MatchRecord[]): { outcome: 'win' | 'loss'; count: number } | null {
+  const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date))
+  const first = sorted[0] && matchOutcome(sorted[0])
+  if (!first || first === 'draw') return null
+  let count = 0
+  for (const r of sorted) {
+    if (matchOutcome(r) !== first) break
+    count++
+  }
+  return { outcome: first, count }
+}
+
 export function computeStats(records: MatchRecord[], filter: StatsFilter = {}): Stats {
   const stats = {
     matches: emptyTally(),

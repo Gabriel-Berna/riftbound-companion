@@ -4,7 +4,7 @@ import { EMPTY_FILTER, filterLibrary, loadLibrary, type LibraryCard } from '../d
 import { exportDecklist, parseDecklist, validateDeck, type Deck, type DeckEntry } from '../engine/deck'
 import type { Domain } from '../engine/types'
 import { newId, type AppAction } from '../store'
-import { ArtPicker, BattlefieldPicker, BattlefieldTile, DomainIcons, LegendPicker, LegendTile } from './cards'
+import { ArtPicker, BattlefieldPicker, BattlefieldTile, DomainIcons, LegendPicker } from './cards'
 import { autoFocusSearch, Brand, Sheet } from './common'
 import { DeckLab } from './DeckLab'
 import { CardText } from './LibraryScreen'
@@ -43,9 +43,6 @@ export function DecksScreen(props: { decks: Deck[]; onOpen: (deck: Deck, paste?:
   const { byName } = useLibrary()
   return (
     <main className="screen setup">
-      <button className="link back" onClick={props.onBack}>
-        ← Início
-      </button>
       <Brand title="Meus decks" subtitle={props.decks.length ? `${props.decks.length} deck${props.decks.length > 1 ? 's' : ''}` : 'Nenhum deck salvo'} />
       {props.decks.length === 0 && (
         <section className="card">
@@ -139,6 +136,42 @@ function AddCardSheet(props: {
         ))}
       </div>
     </Sheet>
+  )
+}
+
+const CURVE_MAX = 7
+
+/** Curva de custo: quantas cartas do Main Deck custam 0, 1, 2… e 7 ou mais de Energy. */
+function EnergyCurve({ entries, byName }: { entries: DeckEntry[]; byName: Map<string, LibraryCard> }) {
+  const buckets = Array<number>(CURVE_MAX + 1).fill(0)
+  for (const e of entries) {
+    const c = byName.get(e.name)
+    if (!c || c.type === 'rune' || c.energy === null) continue
+    buckets[Math.min(c.energy, CURVE_MAX)] += e.count
+  }
+  const total = buckets.reduce((a, b) => a + b, 0)
+  if (!total) return null
+  const peak = Math.max(...buckets)
+  const avg = entries.reduce((sum, e) => {
+    const c = byName.get(e.name)
+    return c && c.type !== 'rune' && c.energy !== null ? sum + c.energy * e.count : sum
+  }, 0) / total
+  return (
+    <section className="card curve-card">
+      <div className="card-head">
+        <h2>Curva de Energy</h2>
+        <span className="curve-avg">média {avg.toFixed(1).replace('.', ',')}</span>
+      </div>
+      <div className="curve" role="img" aria-label={`Curva de custo: ${buckets.map((n, i) => `${n} carta${n === 1 ? '' : 's'} de ${i === CURVE_MAX ? `${CURVE_MAX} ou mais` : i}`).join(', ')}`}>
+        {buckets.map((n, i) => (
+          <div key={i} className="curve-col">
+            <span className="curve-count">{n || ''}</span>
+            <span className="curve-bar" style={{ height: `${(n / peak) * 100}%` }} />
+            <span className="curve-label">{i === CURVE_MAX ? `${CURVE_MAX}+` : i}</span>
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -237,38 +270,80 @@ export function DeckEditor(props: {
 
   return (
     <main className="screen setup deck-editor">
-      <button className="link back" onClick={back}>
-        ← Meus decks
-      </button>
-      <input className="deck-title" value={deck.name} placeholder={legend ? `Deck de ${legend.champion}` : 'Nome do deck'} onChange={(e) => change({ name: e.target.value })} aria-label="Nome do deck" />
-
-      <section className="card">
-        <h2>Lenda</h2>
-        {legend ? (
-          <>
-            <LegendTile legend={legend} art={deck.legendArt} onClick={() => setSheet('legend')} />
-            {legend.arts.length > 1 && (
-              <button className="art-btn" onClick={() => setSheet('art')}>
-                <Icon name="art" /> Arte · {legend.arts.length}
+      <header className={`deck-hero ${legend ? 'has-art' : ''}`} style={legend ? { backgroundImage: `url("${legendImage(legend, deck.legendArt, 900)}")` } : undefined}>
+        <button className="link back" onClick={back}>
+          ← Meus decks
+        </button>
+        <div className="deck-hero-info">
+          <input className="deck-title" value={deck.name} placeholder={legend ? `Deck de ${legend.champion}` : 'Nome do deck'} onChange={(e) => change({ name: e.target.value })} aria-label="Nome do deck" />
+          <div className="deck-hero-actions">
+            <button className="deck-hero-legend" onClick={() => setSheet('legend')}>
+              {legend ? (
+                <>
+                  <DomainIcons domains={legend.domains} /> {legend.champion} · {legend.name}
+                </>
+              ) : (
+                '+ Escolher lenda'
+              )}
+            </button>
+            {legend && legend.arts.length > 1 && (
+              <button className="deck-hero-art" onClick={() => setSheet('art')} aria-label={`Escolher arte (${legend.arts.length})`}>
+                <Icon name="art" />
               </button>
             )}
-          </>
-        ) : (
-          <button className="bf-slot-empty" onClick={() => setSheet('legend')}>
-            + Escolher lenda
-          </button>
-        )}
-      </section>
+          </div>
+        </div>
+      </header>
+
+      {report ? (
+        <section className="deck-status">
+          <div className="deck-summary">
+            <span className={report.mainCount === 40 ? 'ok' : ''}>Main {report.mainCount}/40</span>
+            <span className={report.runeCount === 12 ? 'ok' : ''}>Runas {report.runeCount}/12</span>
+            <span className={report.battlefieldCount === 3 ? 'ok' : ''}>Battlefields {report.battlefieldCount}/3</span>
+            {report.sideboardCount > 0 && <span className={report.sideboardCount <= 10 ? 'ok' : ''}>Side {report.sideboardCount}/10</span>}
+          </div>
+          {imported && <p className="deck-imported">{imported}</p>}
+          {report.issues.length > 0 && (
+            <ul className="deck-issues">
+              {report.issues.map((i, k) => (
+                <li key={k} className={i.level}>
+                  {i.text}
+                </li>
+              ))}
+            </ul>
+          )}
+          {report.valid && <p className="deck-valid">Deck pronto para torneio</p>}
+        </section>
+      ) : (
+        <p className="hint">Carregando a biblioteca…</p>
+      )}
+
+      {deck.cards.length > 0 && cards && (
+        <button className="home-card lab-entry" onClick={() => setLab(true)}>
+          <span className="home-card-icon">
+            <Icon name="flask" />
+          </span>
+          <span className="home-card-main">
+            <small>Laboratório</small>
+            <b>Chances de compra</b>
+            <span>Por turno, combos e mão de teste</span>
+          </span>
+          <Icon name="chevron" className="menu-chevron" />
+        </button>
+      )}
+
+      {cards && deck.cards.length > 0 && <EnergyCurve entries={deck.cards} byName={byName} />}
 
       <section className="card">
         <h2>Battlefields</h2>
-        <div className="bf-slots">
+        <div className="bf-row">
           {deck.battlefields.map((bf, i) =>
             bf ? (
               <BattlefieldTile key={i} name={bf} onClick={() => setSheet({ bf: i })} />
             ) : (
               <button key={i} className="bf-slot-empty" onClick={() => setSheet({ bf: i })}>
-                + Battlefield {i + 1}
+                + Battlefield
               </button>
             ),
           )}
@@ -276,29 +351,14 @@ export function DeckEditor(props: {
       </section>
 
       <section className="card">
-        <h2>Cartas</h2>
-        {report ? (
-          <div className="deck-summary">
-            <span className={report.mainCount === 40 ? 'ok' : ''}>Main Deck {report.mainCount}/40</span>
-            <span className={report.runeCount === 12 ? 'ok' : ''}>Runas {report.runeCount}/12</span>
-            <span className={report.battlefieldCount === 3 ? 'ok' : ''}>Battlefields {report.battlefieldCount}/3</span>
-            {report.sideboardCount > 0 && <span className={report.sideboardCount <= 10 ? 'ok' : ''}>Sideboard {report.sideboardCount}/10</span>}
-          </div>
-        ) : (
-          <p className="hint">Carregando a biblioteca…</p>
-        )}
-        {imported && <p className="deck-imported">{imported}</p>}
-        {report && report.issues.length > 0 && (
-          <ul className="deck-issues">
-            {report.issues.map((i, k) => (
-              <li key={k} className={i.level}>
-                {i.text}
-              </li>
-            ))}
-          </ul>
-        )}
-        {report?.valid && <p className="deck-valid">✓ Deck pronto para torneio</p>}
-
+        <div className="card-head">
+          <h2>Cartas</h2>
+          {deck.cards.length > 0 && (
+            <button className="text-btn" onClick={copyList}>
+              Copiar lista
+            </button>
+          )}
+        </div>
         <div className="row-buttons">
           <button className="secondary" onClick={() => setSheet('add')} disabled={!cards}>
             + Adicionar carta
@@ -311,36 +371,31 @@ export function DeckEditor(props: {
         {grouped.map(([title, list, set]) => (
           <div key={title} className={`deck-group ${title === 'Sideboard' ? 'sideboard' : ''}`}>
             <h3>
-              {title} · {list.reduce((n, e) => n + e.count, 0)}
+              {title} <span>{list.reduce((n, e) => n + e.count, 0)}</span>
             </h3>
             {list.map((e) => {
               const c = byName.get(e.name)
               return (
                 <div key={e.name} className="deck-row">
                   {c && <img src={imageUrl(c.image, 120)} alt="" loading="lazy" />}
-                  <span className="deck-row-name">{e.name}</span>
-                  <button className="step-btn" onClick={() => set(e.name, e.count - 1)} aria-label={`Tirar uma cópia de ${e.name}${title === 'Sideboard' ? ' do sideboard' : ''}`}>
-                    −
-                  </button>
-                  <b className="deck-row-count">{e.count}</b>
-                  <button className="step-btn" onClick={() => set(e.name, e.count + 1)} aria-label={`Adicionar uma cópia de ${e.name}${title === 'Sideboard' ? ' ao sideboard' : ''}`}>
-                    +
-                  </button>
+                  <span className="deck-row-name">
+                    {e.name}
+                    {c && c.energy !== null && <small>{c.energy} Energy</small>}
+                  </span>
+                  <span className="deck-row-stepper">
+                    <button className="step-btn" onClick={() => set(e.name, e.count - 1)} aria-label={`Tirar uma cópia de ${e.name}${title === 'Sideboard' ? ' do sideboard' : ''}`}>
+                      −
+                    </button>
+                    <b className="deck-row-count">{e.count}</b>
+                    <button className="step-btn" onClick={() => set(e.name, e.count + 1)} aria-label={`Adicionar uma cópia de ${e.name}${title === 'Sideboard' ? ' ao sideboard' : ''}`}>
+                      +
+                    </button>
+                  </span>
                 </div>
               )
             })}
           </div>
         ))}
-        {deck.cards.length > 0 && cards && (
-          <button className="secondary lab-open" onClick={() => setLab(true)}>
-            <Icon name="flask" /> Laboratório: chances de compra
-          </button>
-        )}
-        {deck.cards.length > 0 && (
-          <button className="link" onClick={copyList}>
-            Copiar lista
-          </button>
-        )}
       </section>
 
       <button className="primary big start-match" onClick={save}>
