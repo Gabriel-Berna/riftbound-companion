@@ -2,7 +2,8 @@ name: Publicar no GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # O site oficial vem do main; a prévia do revamp visual (branch revamp-visual) vai junto, em /preview/.
+    branches: [main, revamp-visual]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -28,6 +31,22 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # Prévia: se existir a branch revamp-visual, ela é publicada em /preview/. Se falhar, o site oficial sai igual.
+      - name: Prévia do revamp visual
+        continue-on-error: true
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/preview/
+          PREVIEW: '1'
+        run: |
+          if git ls-remote --exit-code --heads origin revamp-visual; then
+            git fetch --depth=1 origin revamp-visual
+            git worktree add ../revamp FETCH_HEAD
+            cd ../revamp
+            npm ci
+            npm test
+            npm run build
+            cp -r dist "$GITHUB_WORKSPACE/dist/preview"
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
