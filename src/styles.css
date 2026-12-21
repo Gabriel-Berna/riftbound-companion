@@ -5240,3 +5240,147 @@ h3 {
 .deck-editor .start-match {
   margin-top: 0.25rem;
 }
+
+/* ---------- Revamp: cantos arredondados no lugar dos chanfros ---------- */
+
+.primary,
+.secondary,
+.bf-tile,
+.bf-slot-empty,
+.picker-item,
+.overlay-card,
+.tile,
+.duelist-art,
+.deck-item {
+  clip-path: none;
+}
+
+.primary,
+.secondary {
+  border-radius: var(--radius-sm);
+}
+
+.primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 20px -8px rgba(var(--accent-rgb), 0.55);
+}
+
+.primary.big {
+  border-radius: var(--radius);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+}
+
+.primary:disabled {
+  box-shadow: none;
+}
+
+.bf-tile,
+.bf-slot-empty,
+.picker-item,
+.tile,
+.legend-tile {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.bf-slot-empty {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+}
+
+.overlay-card {
+  border-radius: var(--radius);
+}
+
+.tile {
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* ---------- Revamp: campos ---------- */
+
+.field input,
+.search,
+.duelist-name {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.field input:focus,
+.search:focus,
+.duelist-name:focus {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), 0.7);
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+}
+
+/* ---------- Revamp: nova partida ---------- */
+
+.duelist-art {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.duelist-art::before {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.duel-vs {
+  background: var(--glass-strong);
+  border: 1px solid var(--hairline);
+  font-size: 1.2rem;
+  width: 48px;
+  height: 48px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.art-btn {
+  border-radius: 999px;
+  border-color: var(--hairline);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+  font-weight: 500;
+}
+
+.chip {
+  border-radius: 999px;
+}
+
+/* ---------- Revamp: estatísticas ---------- */
+
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 0.85rem 0.9rem;
+}
+
+.stat-title {
+  font-family: var(--body);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
+
+.stat-value {
+  font-size: 1.9rem;
+}
+
+.stat-row,
+.history-item {
+  border-radius: var(--radius-sm);
+  border-color: var(--hairline);
+}
+
+.history-item {
+  background: rgba(255, 255, 255, 0.03);
+}
