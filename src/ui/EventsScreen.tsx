@@ -195,7 +195,11 @@ export function EventsScreen(props: {
         <>
           {active && <EventCard event={active} records={records} active onPlay={props.onPlay} dispatch={dispatch} />}
           {!active && events.length === 0 && (
-            <section className="card">
+            <section className="empty-state">
+              <span className="empty-state-icon">
+                <Icon name="trophy" />
+              </span>
+              <h2>Nenhum evento ainda</h2>
               <p>Vai a uma Nexus Night ou a um torneio? Comece um evento e cada partida entra nele como uma rodada, com a sua campanha (2-1, 3-0…).</p>
               <p className="hint">Depois, os eventos aparecem nas estatísticas.</p>
             </section>

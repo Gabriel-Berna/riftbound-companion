@@ -19,17 +19,50 @@ const record = (t: Tally) => `${t.wins}V ${t.losses}D${t.draws ? ` ${t.draws}E` 
 
 const OUTCOME_LABEL = { win: 'Vitória', loss: 'Derrota', draw: 'Empate' } as const
 
-function SummaryCard(props: { title: string; tally: Tally; unit: string }) {
+/** Anel com a % de vitórias em partidas, no topo da tela. */
+function WinRing({ tally }: { tally: Tally }) {
+  const rate = winRate(tally) ?? 0
+  const r = 52
+  const c = 2 * Math.PI * r
   return (
-    <div className="stat-card">
-      <span className="stat-title">{props.title}</span>
-      <b className="stat-value">{percent(props.tally)}</b>
-      <span className="stat-sub">
-        {props.tally.played} {props.unit} · {record(props.tally)}
+    <div className="win-ring" role="img" aria-label={`${percent(tally)} de vitórias em partidas`}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r={r} className="win-ring-track" />
+        <circle cx="60" cy="60" r={r} className="win-ring-fill" strokeDasharray={`${rate * c} ${c}`} />
+      </svg>
+      <span className="win-ring-label">
+        <b>{percent(tally)}</b>
+        <small>vitórias</small>
       </span>
     </div>
   )
 }
+
+function HeroLine(props: { title: string; tally: Tally; unit: string }) {
+  const rate = winRate(props.tally)
+  return (
+    <li className="stats-hero-line">
+      <span>
+        {props.title}
+        <small>
+          {props.tally.played} {props.unit} · {record(props.tally)}
+        </small>
+      </span>
+      <b>{percent(props.tally)}</b>
+      <i aria-hidden="true">
+        <i style={{ width: `${(rate ?? 0) * 100}%` }} />
+      </i>
+    </li>
+  )
+}
+
+type StatsTab = 'summary' | 'matchups' | 'history'
+
+const TABS: [StatsTab, string][] = [
+  ['summary', 'Resumo'],
+  ['matchups', 'Confrontos'],
+  ['history', 'Histórico'],
+]
 
 /** Linha de tabela com barra de % de vitória. */
 function Row(props: { row: StatRow; label: ReactNode; art?: CSSProperties; unit?: 'jogo' | 'partida' }) {
@@ -113,6 +146,7 @@ const formatDate = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { 
 export function StatsScreen(props: { records: MatchRecord[]; events: TcgEvent[]; dispatch: (a: AppAction) => void; onBack: () => void; onAddManual: () => void }) {
   const { records, events, dispatch } = props
   const [myLegend, setMyLegend] = useState<string | undefined>()
+  const [tab, setTab] = useState<StatsTab>('summary')
   const stats = useMemo(() => computeStats(records, { myLegend }), [records, myLegend])
   const myLegends = useMemo(() => computeStats(records).byMyLegend.map((r) => r.key), [records])
   const fileInput = useRef<HTMLInputElement>(null)
@@ -181,13 +215,30 @@ export function StatsScreen(props: { records: MatchRecord[]; events: TcgEvent[];
             </div>
           )}
 
-          <div className="stat-grid">
-            <SummaryCard title="Partidas" tally={stats.matches} unit="partidas" />
-            <SummaryCard title="Jogos" tally={stats.games} unit="jogos" />
-            <SummaryCard title="Começando" tally={stats.goingFirst} unit="jogos" />
-            <SummaryCard title="Em segundo" tally={stats.goingSecond} unit="jogos" />
+          <section className="stats-hero">
+            <WinRing tally={stats.matches} />
+            <div className="stats-hero-side">
+              <span className="stats-hero-record">
+                <b>{stats.matches.played}</b> partida{stats.matches.played === 1 ? '' : 's'} · {record(stats.matches)}
+              </span>
+              <ul className="stats-hero-lines">
+                <HeroLine title="Jogos" tally={stats.games} unit="jogos" />
+                <HeroLine title="Começando" tally={stats.goingFirst} unit="jogos" />
+                <HeroLine title="Em segundo" tally={stats.goingSecond} unit="jogos" />
+              </ul>
+            </div>
+          </section>
+
+          <div className="segmented stats-tabs" role="tablist" aria-label="Seções das estatísticas">
+            {TABS.map(([id, label]) => (
+              <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+                {label}
+              </button>
+            ))}
           </div>
 
+          {tab === 'summary' && (
+          <>
           {timeline.length >= 2 && (
             <section className="card">
               <h2>Evolução</h2>
@@ -253,6 +304,11 @@ export function StatsScreen(props: { records: MatchRecord[]; events: TcgEvent[];
             </section>
           )}
 
+          </>
+          )}
+
+          {tab === 'matchups' && (
+          <>
           {matchup.myLegends.length > 0 && (
             <section className="card">
               <h2>Confrontos</h2>
@@ -279,47 +335,61 @@ export function StatsScreen(props: { records: MatchRecord[]; events: TcgEvent[];
             render={(row) => <Row key={row.key} row={row} label={row.key} art={battlefieldArt(row.key)} />}
           />
 
-          <section className="card">
-            <h2>Histórico</h2>
-            <ol className="history">
+          </>
+          )}
+
+          {tab === 'history' && (
+          <section className="home-section">
+            <ol className="match-list history-list">
               {visible.map((r) => {
                 const outcome = matchOutcome(r)
                 const [mine, theirs] = gameWins({ format: r.format, games: r.games } as MatchState)
                 const me = findLegend(r.players[0].legend)
                 const them = findLegend(r.players[1].legend)
                 return (
-                  <li key={r.id} className={`history-item ${outcome}`}>
-                    <div className="history-main">
-                      <span className={`result-badge ${outcome}`}>{OUTCOME_LABEL[outcome]}</span>
+                  <li key={r.id} className={`match-row ${outcome}`}>
+                    <span className="match-legends">
+                      <span className="match-avatar" style={me ? { backgroundImage: `url("${cardImage(me, 160)}")` } : undefined} />
+                      <span className="match-avatar opp" style={them ? { backgroundImage: `url("${cardImage(them, 160)}")` } : undefined} />
+                    </span>
+                    <span className="match-main">
+                      <b>vs {r.players[1].name}</b>
+                      <small>
+                        {formatDate(r.date)} · {me?.champion ?? 'Lenda ?'} × {them?.champion ?? 'Lenda ?'}
+                      </small>
+                      {((r.eventId && events.some((e) => e.id === r.eventId)) || r.source === 'manual') && (
+                        <small>
+                          {r.eventId && events.some((e) => e.id === r.eventId) && `${events.find((e) => e.id === r.eventId)!.name} R${r.round ?? '?'}`}
+                          {r.eventId && events.some((e) => e.id === r.eventId) && r.source === 'manual' && ' · '}
+                          {r.source === 'manual' && 'registrada à mão'}
+                        </small>
+                      )}
+                      <span className="match-actions">
+                        <button className="text-btn" onClick={() => void shareResult(r).catch(() => alert('Não foi possível gerar a imagem.'))}>
+                          <Icon name="share" /> Compartilhar
+                        </button>
+                        <button className="text-btn muted" onClick={() => confirm('Apagar esta partida das estatísticas?') && dispatch({ type: 'deleteRecord', id: r.id })}>
+                          Apagar
+                        </button>
+                      </span>
+                    </span>
+                    <span className="match-result">
                       <b>
-                        {mine} × {theirs}
-                      </b>{' '}
-                      vs {r.players[1].name}
-                      <span className="spacer" />
-                      <button className="icon-btn small" aria-label="Compartilhar resultado" onClick={() => void shareResult(r).catch(() => alert('Não foi possível gerar a imagem.'))}>
-                        <Icon name="share" />
-                      </button>
-                      <button
-                        className="icon-btn small"
-                        aria-label="Apagar partida"
-                        onClick={() => confirm('Apagar esta partida das estatísticas?') && dispatch({ type: 'deleteRecord', id: r.id })}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                    <div className="hint">
-                      {formatDate(r.date)} · {me?.champion ?? 'Lenda ?'} × {them?.champion ?? 'Lenda ?'}
-                      {r.eventId && events.some((e) => e.id === r.eventId) && ` · ${events.find((e) => e.id === r.eventId)!.name} R${r.round ?? '?'}`}
-                      {r.source === 'manual' && ' · registrada à mão'}
-                    </div>
+                        {mine}–{theirs}
+                      </b>
+                      <small>{OUTCOME_LABEL[outcome]}</small>
+                    </span>
                   </li>
                 )
               })}
             </ol>
           </section>
+          )}
         </>
       )}
 
+      {(records.length === 0 || tab === 'history') && (
+      <>
       <button className="primary" onClick={props.onAddManual}>
         + Registrar partida
       </button>
@@ -359,6 +429,8 @@ export function StatsScreen(props: { records: MatchRecord[]; events: TcgEvent[];
         >
           Apagar todas as estatísticas
         </button>
+      )}
+      </>
       )}
     </main>
   )

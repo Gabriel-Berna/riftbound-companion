@@ -128,51 +128,6 @@ export function NewMatchScreen(props: {
         </button>
       )}
 
-      <div className="segmented" role="radiogroup" aria-label="Formato">
-        <button role="radio" aria-checked={format === 'match'} className={format === 'match' ? 'on' : ''} onClick={() => setFormat('match')}>
-          Melhor de 3
-        </button>
-        <button role="radio" aria-checked={format === 'duel'} className={format === 'duel' ? 'on' : ''} onClick={() => setFormat('duel')}>
-          Jogo único
-        </button>
-      </div>
-
-      <div className="timer-choice">
-        <span className="hint">
-          <Icon name="clock" /> Timer de rodada
-        </span>
-        <div className="chips">
-          {[0, 50, 60].map((min) => (
-            <button key={min} className={`chip ${timer === min ? 'on' : ''}`} onClick={() => setTimer(min)}>
-              {min ? `${min} min` : 'Sem timer'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {props.decks.length > 0 && (
-        <div className="deck-choice">
-          <span className="hint">
-            <Icon name="cards" /> Seu deck
-          </span>
-          <div className="chips scroll">
-            {props.decks.map((d) => (
-              <button
-                key={d.id}
-                className={`chip ${drafts[0].deck === d.name ? 'on' : ''}`}
-                onClick={() =>
-                  drafts[0].deck === d.name
-                    ? update(0, { deck: '' })
-                    : update(0, { deck: d.name, legend: d.legend ?? '', legendArt: d.legendArt ?? '', battlefields: d.battlefields })
-                }
-              >
-                {d.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       <section className="duel">
         {([0, 1] as const).map((p) => {
           const legend = findLegend(drafts[p].legend)
@@ -233,42 +188,94 @@ export function NewMatchScreen(props: {
         </div>
       )}
 
-      <details className="card bf-details">
-        <summary>
-          <span>Battlefields</span>
-          <small>
-            Você {bfCount(0)}/3 · Oponente {bfCount(1)}/3 · opcional
-          </small>
-        </summary>
-        {([0, 1] as const).map((p) => (
-          <div key={p} className="field">
-            <span className={`c${p}`}>{LABELS[p]}</span>
-            <div className="bf-slots">
-              {drafts[p].battlefields.map((bf, i) =>
-                bf ? (
-                  <BattlefieldTile key={i} name={bf} onClick={() => setPicking({ player: p, slot: i })}>
-                    <span
-                      className="bf-tile-clear"
-                      role="button"
-                      aria-label={`Remover ${bf}`}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setBattlefield(p, i, '')
-                      }}
-                    >
-                      ✕
-                    </span>
-                  </BattlefieldTile>
-                ) : (
-                  <button key={i} className="bf-slot-empty" onClick={() => setPicking({ player: p, slot: i })}>
-                    + Battlefield {i + 1}
-                  </button>
-                ),
-              )}
+      <section className="match-options">
+        <div className="option-row">
+          <span className="option-label">
+            <Icon name="trophy" /> Formato
+          </span>
+          <div className="segmented" role="radiogroup" aria-label="Formato">
+            <button role="radio" aria-checked={format === 'match'} className={format === 'match' ? 'on' : ''} onClick={() => setFormat('match')}>
+              Melhor de 3
+            </button>
+            <button role="radio" aria-checked={format === 'duel'} className={format === 'duel' ? 'on' : ''} onClick={() => setFormat('duel')}>
+              Jogo único
+            </button>
+          </div>
+        </div>
+
+        <div className="timer-choice option-row">
+          <span className="option-label">
+            <Icon name="clock" /> Timer de rodada
+          </span>
+          <div className="chips">
+            {[0, 50, 60].map((min) => (
+              <button key={min} className={`chip ${timer === min ? 'on' : ''}`} onClick={() => setTimer(min)}>
+                {min ? `${min} min` : 'Sem timer'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {props.decks.length > 0 && (
+          <div className="deck-choice option-row">
+            <span className="option-label">
+              <Icon name="cards" /> Seu deck
+            </span>
+            <div className="chips scroll">
+              {props.decks.map((d) => (
+                <button
+                  key={d.id}
+                  className={`chip ${drafts[0].deck === d.name ? 'on' : ''}`}
+                  onClick={() =>
+                    drafts[0].deck === d.name
+                      ? update(0, { deck: '' })
+                      : update(0, { deck: d.name, legend: d.legend ?? '', legendArt: d.legendArt ?? '', battlefields: d.battlefields })
+                  }
+                >
+                  {d.name}
+                </button>
+              ))}
             </div>
           </div>
-        ))}
-      </details>
+        )}
+
+        <details className="bf-details option-row">
+          <summary>
+            <span>Battlefields</span>
+            <small>
+              Você {bfCount(0)}/3 · Oponente {bfCount(1)}/3 · opcional
+            </small>
+          </summary>
+          {([0, 1] as const).map((p) => (
+            <div key={p} className="field">
+              <span className={`c${p}`}>{LABELS[p]}</span>
+              <div className="bf-slots">
+                {drafts[p].battlefields.map((bf, i) =>
+                  bf ? (
+                    <BattlefieldTile key={i} name={bf} onClick={() => setPicking({ player: p, slot: i })}>
+                      <span
+                        className="bf-tile-clear"
+                        role="button"
+                        aria-label={`Remover ${bf}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setBattlefield(p, i, '')
+                        }}
+                      >
+                        ✕
+                      </span>
+                    </BattlefieldTile>
+                  ) : (
+                    <button key={i} className="bf-slot-empty" onClick={() => setPicking({ player: p, slot: i })}>
+                      + Battlefield {i + 1}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          ))}
+        </details>
+      </section>
 
       <button className="primary big start-match" onClick={start}>
         <Icon name="swords" /> Começar partida
