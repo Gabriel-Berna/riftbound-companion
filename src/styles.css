@@ -5861,3 +5861,528 @@ h3 {
   border-radius: 0 0 var(--radius) var(--radius);
   border-top: none;
 }
+
+/* ==========================================================================
+   Revamp: tela de jogo (arena, placar legível e resposta ao toque)
+   ========================================================================== */
+
+.game {
+  --src-hold: #3987e5;
+  --src-conquer: #d95926;
+  --src-other: #199e70;
+  gap: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background: #050b0e;
+}
+
+/* Arte de ponta a ponta, sem moldura. */
+.game .panel {
+  border: none;
+  border-radius: 0;
+  background: var(--bg-0);
+}
+
+.game .panel-art {
+  opacity: 0.92;
+}
+
+.game .panel-head {
+  padding: 0.6rem 0.6rem 0 1rem;
+}
+
+.game .panel-more {
+  border-radius: 50%;
+  background: rgba(6, 16, 20, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Faixa central: uma pílula de vidro entre duas linhas de luz. */
+.game .center-bar {
+  position: relative;
+  z-index: 2;
+  gap: 6px;
+  padding: 6px 10px;
+  background: #050b0e;
+}
+
+.game .center-bar::before,
+.game .center-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.85), transparent);
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.7);
+}
+
+.game .center-bar::before {
+  top: 0;
+}
+
+.game .center-bar::after {
+  bottom: 0;
+}
+
+.game .cb-row {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--hairline);
+}
+
+.game .tool {
+  flex: 0 0 40px;
+  height: 36px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cream);
+}
+
+.game .tool:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.game .tool:disabled {
+  opacity: 0.3;
+}
+
+.game .cb-target {
+  font-family: var(--body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.game .cb-bfs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.game .cb-bf {
+  flex: 1 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  border-color: var(--hairline);
+  font-size: 0.72rem;
+}
+
+.game .cb-bf::after {
+  background: rgba(6, 16, 20, 0.62);
+}
+
+/* Rótulos de toque: texto no começo, só ícones depois dos primeiros pontos. */
+.game .tap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--body);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+  padding: 0.3rem 0.65rem;
+  background: rgba(6, 16, 20, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.4s;
+}
+
+.game .tap.conquer {
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.panel.no-hints .tap-label {
+  opacity: 0.45;
+  padding: 0.35rem;
+}
+
+.panel.no-hints .tap-label > span {
+  display: none;
+}
+
+/* Número grande, com brilho na cor da lenda. */
+.game .panel-score {
+  z-index: 1;
+  gap: 0.55rem;
+}
+
+.game .panel-score .score b {
+  font-size: clamp(5rem, 30vw, 7.5rem);
+  text-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.85),
+    0 0 40px var(--pc-glow);
+}
+
+.game .score b.bump {
+  animation: score-flip 0.5s cubic-bezier(0.25, 1.4, 0.5, 1);
+}
+
+@keyframes score-flip {
+  0% {
+    transform: perspective(400px) rotateX(-85deg) scale(1.1);
+    filter: brightness(2);
+    opacity: 0.4;
+  }
+  100% {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+}
+
+/* Trilho de 8 segmentos, colorido pela origem do ponto. */
+.track-wrap {
+  width: min(78%, 300px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.track {
+  width: 100%;
+  display: flex;
+  gap: 4px;
+}
+
+.track i {
+  flex: 1;
+  height: 9px;
+  border-radius: 5px;
+  background: rgba(6, 16, 20, 0.55);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.track i.on {
+  box-shadow: 0 0 10px -1px currentColor;
+  animation: seg-on 0.5s ease-out;
+}
+
+.track i.hold {
+  color: var(--src-hold);
+  background: var(--src-hold);
+}
+
+.track i.conquer {
+  color: var(--src-conquer);
+  background: var(--src-conquer);
+}
+
+.track i.other {
+  color: var(--src-other);
+  background: var(--src-other);
+}
+
+@keyframes seg-on {
+  0% {
+    transform: scaleY(0.3);
+    filter: brightness(2.2);
+  }
+  50% {
+    transform: scaleY(1.6);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.track-legend {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--cream);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+.track-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.track-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.track-legend .hold i {
+  background: var(--src-hold);
+}
+
+.track-legend .conquer i {
+  background: var(--src-conquer);
+}
+
+.track-legend .other i {
+  background: var(--src-other);
+}
+
+/* Onda de luz a partir do dedo. */
+.tap-ripple {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, color-mix(in srgb, var(--pc-a) 75%, white) 0%, color-mix(in srgb, var(--pc-a) 40%, transparent) 45%, transparent 70%);
+  animation: ripple 0.7s ease-out;
+}
+
+.tap-ripple.conquer {
+  background: radial-gradient(circle, color-mix(in srgb, var(--pc-b) 75%, white) 0%, color-mix(in srgb, var(--pc-b) 45%, transparent) 45%, transparent 70%);
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(6);
+  }
+}
+
+/* "+1 Hold" / "+1 Conquer" sobe do ponto tocado. */
+.game .tap-flash {
+  z-index: 2;
+  font-size: 1.5rem;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.9),
+    0 0 18px var(--pc-glow);
+}
+
+.game .tap-flash.conquer {
+  font-size: 1.6rem;
+}
+
+.game .tap-flash.at-touch {
+  bottom: auto;
+  right: auto;
+  animation: rise-at 0.9s ease-out;
+}
+
+@keyframes rise-at {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -30%) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -180%) scale(1.1);
+  }
+}
+
+/* A 1 ponto da vitória, a borda do painel pulsa. */
+.panel.match-point::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px var(--pc-a),
+    inset 0 0 60px -10px var(--pc-a);
+  animation: match-point 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes match-point {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.match-point-tag {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #10080a;
+  background: linear-gradient(135deg, var(--pc-a), var(--pc-b));
+  box-shadow: 0 0 16px -2px var(--pc-a);
+}
+
+/* Ponto Final: cartão central com duas escolhas grandes. */
+.fp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(2, 6, 8, 0.66);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fade-in 0.2s ease-out;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.fp-card {
+  position: relative;
+  width: min(100%, 400px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.6rem 1.2rem 1.1rem;
+  border-radius: 24px;
+  text-align: center;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(var(--accent-rgb), 0.18), transparent 70%),
+    #0c1a20;
+  border: 1px solid var(--hairline);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+  animation: fp-in 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.fp-card.flipped {
+  transform: rotate(180deg);
+  animation-name: fp-in-flipped;
+}
+
+@keyframes fp-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes fp-in-flipped {
+  from {
+    opacity: 0;
+    transform: rotate(180deg) scale(0.9);
+  }
+}
+
+.fp-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.fp-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent-2);
+  box-shadow: 0 0 30px -4px rgba(var(--accent-rgb), 0.5);
+}
+
+.fp-icon .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.fp-card h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  color: var(--cream);
+}
+
+.fp-card p {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.fp-card .hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.fp-choices {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.fp-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1rem 0.5rem 0.9rem;
+  border-radius: 18px;
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cream);
+}
+
+.fp-choice .icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 0.2rem;
+}
+
+.fp-choice b {
+  font-size: 1rem;
+}
+
+.fp-choice small {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.fp-choice.yes {
+  border: none;
+  color: #1d0f00;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent) 60%, var(--accent-3));
+  box-shadow: 0 10px 26px -10px rgba(var(--accent-rgb), 0.8);
+}
+
+.fp-choice:active {
+  transform: scale(0.97);
+}
+
+/* Aviso central em vidro. */
+.game .toast {
+  border-radius: var(--radius);
+  background: rgba(12, 26, 32, 0.92);
+  border-color: rgba(var(--accent-rgb), 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.game .toast-undo {
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-ripple,
+  .game .tap-flash {
+    display: none;
+  }
+}

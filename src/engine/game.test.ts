@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createGame, gameReducer, migrateGame, needsFinalPointCheck, type GameAction } from './game'
+import { createGame, gameReducer, migrateGame, needsFinalPointCheck, pointSources, type GameAction } from './game'
 import type { GameState } from './types'
 
 const newGame = (firstPlayer: 0 | 1 = 0) =>
@@ -161,5 +161,24 @@ describe('jogo salvo pela versão com turnos', () => {
     expect(g.log.map((e) => e.kind)).toEqual(['conquer'])
     expect(g.timeUp).toBe(true)
     expect(run(g, hold(0)).players[0].points).toBe(4)
+  })
+})
+
+describe('origem de cada ponto no placar (CR 471, 194.3)', () => {
+  it('guarda a ordem de Hold, Conquer, efeitos e Burn Out do oponente', () => {
+    const s = run(newGame(), hold(0), conquer(0), { type: 'adjustPoints', player: 0, delta: 1 }, { type: 'burnOut', player: 1 }, hold(1))
+    expect(pointSources(s, 0)).toEqual(['hold', 'conquer', 'other', 'other'])
+    expect(pointSources(s, 1)).toEqual(['hold'])
+  })
+
+  it('uma correção para menos tira o ponto mais recente', () => {
+    const s = run(newGame(), hold(0), conquer(0), { type: 'adjustPoints', player: 0, delta: -1 })
+    expect(pointSources(s, 0)).toEqual(['hold'])
+  })
+
+  it('sempre tem o mesmo tamanho do placar', () => {
+    const s = withPoints(run(newGame(), conquer(0)), 3, 0)
+    expect(pointSources(s, 0)).toEqual(['other', 'other', 'conquer'])
+    expect(pointSources(s, 1)).toEqual([])
   })
 })

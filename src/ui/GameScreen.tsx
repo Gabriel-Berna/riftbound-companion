@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { EXTRA_TURNS, needsFinalPointCheck, type GameAction } from '../engine/game'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { EXTRA_TURNS, needsFinalPointCheck, pointSources, type GameAction, type PointSource } from '../engine/game'
 import { gameWins, isMatchOver, matchReducer, matchWinner, type MatchState } from '../engine/match'
 import type { GameState, PlayerIndex, ScoreKind } from '../engine/types'
 import type { AppAction, AppState } from '../store'
 import { findBattlefield, findLegend } from '../data/cards'
 import { battlefieldArt, DomainIcons, legendArt } from './cards'
-import { ScoreGems, Sheet, Stepper } from './common'
+import { Sheet, Stepper } from './common'
 import { useGameFeedback, useWakeLock } from './effects'
 import { LibraryScreen } from './LibraryScreen'
 import { RulesScreen } from './RulesScreen'
@@ -52,6 +52,8 @@ export function GameScreen({ state, match, game, dispatch }: Props) {
     else act({ type: 'score', player, kind })
   }
   const close = () => setPanel(null)
+  // Os rótulos Hold e Conquer ensinam o toque; depois dos primeiros pontos, ficam só os ícones.
+  const showHints = game.log.filter((e) => e.kind === 'hold' || e.kind === 'conquer').length < 4
   const playerPanel = (p: PlayerIndex) => (
     <PlayerPanel
       game={game}
@@ -59,6 +61,7 @@ export function GameScreen({ state, match, game, dispatch }: Props) {
       legendArt={match.players[p].legendArt}
       player={p}
       flipped={flipped(p)}
+      showHints={showHints}
       onScore={(kind) => score(p, kind)}
       onOptions={() => setPanel({ kind: 'player', player: p })}
     />
@@ -133,6 +136,7 @@ function PlayerPanel(props: {
   legendArt: string | undefined
   player: PlayerIndex
   flipped: boolean
+  showHints: boolean
   onScore: (kind: ScoreKind) => void
   onOptions: () => void
 }) {
@@ -143,10 +147,32 @@ function PlayerPanel(props: {
   // O último ponto deste jogador sobe da metade tocada; a key reinicia a animação a cada ponto.
   const last = game.log.at(-1)
   const flash = last && (last.kind === 'hold' || last.kind === 'conquer') && last.player === player ? last.kind : null
+  const sources = pointSources(game, player)
+  const matchPoint = !game.result && p.points === game.victoryScore - 1
+  // Onda de luz a partir do dedo; o "+1" sobe do mesmo lugar.
+  const zones = useRef<HTMLDivElement>(null)
+  const [touch, setTouch] = useState<{ id: number; x: number; y: number; kind: ScoreKind } | null>(null)
+  const tap = (kind: ScoreKind) => (e: MouseEvent) => {
+    const box = zones.current?.getBoundingClientRect()
+    if (box) {
+      // Teclado (sem coordenadas) usa o meio da metade tocada.
+      const keyboard = e.clientX === 0 && e.clientY === 0
+      let x = keyboard ? box.width * (kind === 'hold' ? 0.25 : 0.75) : e.clientX - box.left
+      let y = keyboard ? box.height * 0.6 : e.clientY - box.top
+      // O painel girado inverte as coordenadas.
+      if (props.flipped) {
+        x = keyboard ? x : box.width - x
+        y = keyboard ? y : box.height - y
+      }
+      setTouch({ id: Date.now(), x, y, kind })
+    }
+    props.onScore(kind)
+  }
+  const at = touch ? ({ left: touch.x, top: touch.y } as CSSProperties) : undefined
 
   return (
     <section
-      className={`panel p${player} ${props.flipped ? 'flipped' : ''} ${legend ? 'with-legend' : ''}`}
+      className={`panel p${player} ${props.flipped ? 'flipped' : ''} ${legend ? 'with-legend' : ''} ${matchPoint ? 'match-point' : ''} ${props.showHints ? '' : 'no-hints'}`}
       style={{ '--pc-a': accentA, '--pc-b': accentB } as CSSProperties}
       aria-label={`Placar de ${p.name}`}
     >
@@ -165,17 +191,18 @@ function PlayerPanel(props: {
           ⋯
         </button>
       </header>
-      <div className="tap-zones">
-        <button className="tap hold" onClick={() => props.onScore('hold')} aria-label={`Hold: +1 ponto para ${p.name}`}>
+      <div className="tap-zones" ref={zones}>
+        <button className="tap hold" onClick={tap('hold')} aria-label={`Hold: +1 ponto para ${p.name}`}>
           <span className="tap-label">
-            <Icon name="flag" /> Hold
+            <Icon name="flag" /> <span>Hold</span>
           </span>
         </button>
-        <button className="tap conquer" onClick={() => props.onScore('conquer')} aria-label={`Conquer: +1 ponto para ${p.name}`}>
+        <button className="tap conquer" onClick={tap('conquer')} aria-label={`Conquer: +1 ponto para ${p.name}`}>
           <span className="tap-label">
-            <Icon name="swords" /> Conquer
+            <span>Conquer</span> <Icon name="swords" />
           </span>
         </button>
+        {touch && <span key={touch.id} className={`tap-ripple ${touch.kind}`} style={at} aria-hidden="true" />}
         <div className="panel-score" aria-live="polite">
           <div className="score">
             <b key={p.points} className="bump">
@@ -183,15 +210,44 @@ function PlayerPanel(props: {
             </b>
             <small>/ {game.victoryScore}</small>
           </div>
-          <ScoreGems points={p.points} target={game.victoryScore} />
+          <ScoreTrack sources={sources} target={game.victoryScore} />
+          {matchPoint && <span className="match-point-tag">1 para vencer</span>}
         </div>
         {flash && (
-          <span key={game.log.length} className={`tap-flash ${flash}`} aria-hidden="true">
-            +1 <Icon name={flash === 'hold' ? 'flag' : 'swords'} />
+          <span key={game.log.length} className={`tap-flash ${flash} ${touch ? 'at-touch' : ''}`} style={touch?.kind === flash ? at : undefined} aria-hidden="true">
+            +1 {flash === 'hold' ? 'Hold' : 'Conquer'}
           </span>
         )}
       </div>
     </section>
+  )
+}
+
+const SOURCE_LABEL: Record<PointSource, string> = { hold: 'Hold', conquer: 'Conquer', other: 'Efeito' }
+
+/** Trilho de pontos: um segmento por ponto até a vitória, na cor de onde o ponto veio. */
+function ScoreTrack({ sources, target }: { sources: PointSource[]; target: number }) {
+  const count = (k: PointSource) => sources.filter((s) => s === k).length
+  return (
+    <div className="track-wrap" aria-hidden="true">
+      <div className="track">
+        {/* A key muda quando o segmento acende, reiniciando a animação. */}
+        {Array.from({ length: Math.max(target, sources.length) }, (_, i) =>
+          i < sources.length ? <i key={`on${i}`} className={`on ${sources[i]}`} /> : <i key={`off${i}`} />,
+        )}
+      </div>
+      {sources.length > 0 && (
+        <div className="track-legend">
+          {(['hold', 'conquer', 'other'] as const)
+            .filter((k) => count(k) > 0)
+            .map((k) => (
+              <span key={k} className={k}>
+                <i /> {SOURCE_LABEL[k]} {count(k)}
+              </span>
+            ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -252,18 +308,33 @@ function CenterBar(props: {
 function FinalPointSheet(props: { game: GameState; player: PlayerIndex; flipped: boolean; onAnswer: (scoredAll: boolean) => void; onClose: () => void }) {
   const name = props.game.players[props.player].name
   return (
-    <Sheet title="Ponto final" flipped={props.flipped} onClose={props.onClose}>
-      <p>
-        {name} está a 1 ponto da vitória. Pelo Conquer, o ponto só vale se {name} já pontuou <b>todos os battlefields</b> neste turno.
-      </p>
-      <button className="primary big" onClick={() => props.onAnswer(true)}>
-        Pontuou todos: vale o ponto
-      </button>
-      <button className="secondary" onClick={() => props.onAnswer(false)}>
-        Não pontuou: compra 1 carta
-      </button>
-      <p className="hint">Hold e pontos de efeitos de cartas não têm essa restrição.</p>
-    </Sheet>
+    <div className="fp-backdrop" onClick={props.onClose}>
+      <div className={`fp-card ${props.flipped ? 'flipped' : ''}`} role="dialog" aria-label="Ponto final" onClick={(e) => e.stopPropagation()}>
+        <button className="icon-btn fp-close" onClick={props.onClose} aria-label="Fechar">
+          ✕
+        </button>
+        <span className="fp-icon">
+          <Icon name="target" />
+        </span>
+        <h2>Ponto final</h2>
+        <p>
+          {name} está a 1 ponto da vitória. Pelo Conquer, o ponto só vale se {name} já pontuou <b>todos os battlefields</b> neste turno.
+        </p>
+        <div className="fp-choices">
+          <button className="fp-choice yes" onClick={() => props.onAnswer(true)}>
+            <Icon name="swords" />
+            <b>Pontuou todos</b>
+            <small>Vale o ponto</small>
+          </button>
+          <button className="fp-choice no" onClick={() => props.onAnswer(false)}>
+            <Icon name="cards" />
+            <b>Não pontuou</b>
+            <small>Compra 1 carta</small>
+          </button>
+        </div>
+        <p className="hint">Hold e pontos de efeitos de cartas não têm essa restrição.</p>
+      </div>
+    </div>
   )
 }
 

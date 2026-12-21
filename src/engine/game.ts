@@ -55,6 +55,28 @@ export function createGame(opts: NewGameOptions): GameState {
   }
 }
 
+export type PointSource = 'hold' | 'conquer' | 'other'
+
+/**
+ * De onde veio cada ponto atual do jogador, na ordem: Hold e Conquer (CR 471), e o resto (efeitos de
+ * cartas, Burn Out do oponente, CR 194.3) como "other". Correções para menos tiram os pontos mais recentes.
+ */
+export function pointSources(s: GameState, player: PlayerIndex): PointSource[] {
+  const out: PointSource[] = []
+  for (const e of s.log) {
+    if ((e.kind === 'hold' || e.kind === 'conquer') && e.player === player) out.push(e.kind)
+    else if (e.kind === 'burn-out' && e.beneficiary === player) out.push('other')
+    else if (e.kind === 'points' && e.player === player) {
+      if (e.delta > 0) for (let i = 0; i < e.delta; i++) out.push('other')
+      else out.splice(Math.max(0, out.length + e.delta))
+    }
+  }
+  // O placar manda: pontos que não estão no histórico (jogos antigos) contam como "other".
+  const points = s.players[player].points
+  if (out.length > points) return out.slice(0, points)
+  return [...Array<PointSource>(points - out.length).fill('other'), ...out]
+}
+
 /** Um Conquer agora cai na regra do Ponto Final: o jogador está a 1 ponto da vitória (CR 473.1.b). */
 export function needsFinalPointCheck(s: GameState, player: PlayerIndex): boolean {
   return s.players[player].points === s.victoryScore - 1
