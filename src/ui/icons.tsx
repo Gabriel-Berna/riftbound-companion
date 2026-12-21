@@ -181,6 +181,13 @@ const PATHS = {
   ),
   chevron: <path d="M9 5l7 7-7 7" />,
   back: <path d="M15 5l-7 7 7 7" />,
+  // Lupa: busca.
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
   // Frasco: laboratório do deck.
   flask: (
     <>

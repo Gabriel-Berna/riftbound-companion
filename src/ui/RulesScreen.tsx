@@ -28,7 +28,10 @@ export function RulesScreen(props: { onClose: () => void; overlay?: boolean }) {
           {props.overlay ? '✕ Fechar' : '← Mais'}
         </button>
         <Brand title="Regras rápidas" subtitle="Resumo do Core Rules e do Tournament Rules" />
-        <input className="search" type="search" placeholder="Buscar: ponto final, combate, hidden…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar regra" />
+        <label className="search-box">
+          <Icon name="search" />
+          <input className="search" type="search" placeholder="Buscar: ponto final, combate, hidden…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar regra" />
+        </label>
 
         <div className="rule-list">
           {topics.map((t) => {
@@ -45,6 +48,7 @@ export function RulesScreen(props: { onClose: () => void; overlay?: boolean }) {
                       <CardText text={t.summary} />
                     </small>
                   </span>
+                  <Icon name="chevron" className="rule-chevron" />
                 </button>
                 {expanded && (
                   <div className="rule-body">
@@ -64,13 +68,20 @@ export function RulesScreen(props: { onClose: () => void; overlay?: boolean }) {
         </div>
 
         {keywords.length > 0 && (
-          <section className="card keywords">
+          <section className="home-section">
             <h2>Palavras-chave</h2>
-            {keywords.map(([name, text]) => (
-              <p key={name}>
-                <span className="kw">{name}</span> <CardText text={text} />
-              </p>
-            ))}
+            <dl className="keyword-list">
+              {keywords.map(([name, text]) => (
+                <div key={name} className="keyword-row">
+                  <dt>
+                    <span className="kw">{name}</span>
+                  </dt>
+                  <dd>
+                    <CardText text={text} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </section>
         )}
         {topics.length === 0 && keywords.length === 0 && <p className="hint text-center">Nada encontrado. Tente outra palavra.</p>}

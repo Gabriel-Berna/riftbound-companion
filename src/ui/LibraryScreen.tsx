@@ -211,14 +211,17 @@ export function LibraryScreen(props: { onClose: () => void; overlay?: boolean })
         <Brand title="Cartas" subtitle={cards ? `${results.length} de ${cards.length} cartas` : failed ? 'Não foi possível carregar' : 'Carregando…'} />
 
         <div className="library-filters">
-          <input
-            className="search"
-            type="search"
-            placeholder="Buscar por nome, texto ou tag…"
-            value={filter.query}
-            onChange={(e) => update({ query: e.target.value })}
-            aria-label="Buscar carta"
-          />
+          <label className="search-box">
+            <Icon name="search" />
+            <input
+              className="search"
+              type="search"
+              placeholder="Buscar por nome, texto ou tag…"
+              value={filter.query}
+              onChange={(e) => update({ query: e.target.value })}
+              aria-label="Buscar carta"
+            />
+          </label>
           <div className="chips scroll">
             <button className={`chip ${filter.withArts ? 'on' : ''}`} onClick={() => update({ withArts: !filter.withArts })} aria-pressed={filter.withArts}>
               <Icon name="art" /> Artes alternativas
